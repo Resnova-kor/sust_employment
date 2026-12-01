@@ -49,7 +49,7 @@ function compDetail(c) {
     <label class="f"><span>별칭(쉼표로 구분)</span><textarea class="in" id="cAl" rows="2">${esc((c.alias || []).join(', '))}</textarea></label>
     <label class="f"><span>메모</span><input class="in" id="cMemo" value="${esc(c.memo)}"></label>
     <div class="fl"><button class="btn pri" style="flex:1" data-act="cpSave">저장</button><button class="btn" data-act="cpMerge">다른 업체로 합치기</button></div>
-    ${recs.length ? '' : '<button class="btn danger sm" style="align-self:flex-start" data-act="cpDel">이 업체 지우기</button>'}
+    ${recs.length ? '' : '<button class="btn danger sm" style="align-self:flex-start" data-act="cpDel">이 업체 삭제</button>'}
     <h3 style="margin-top:var(--sp-3)">이 업체 기록 ${recs.length}건</h3>
     ${Object.keys(byGi).sort((a, b) => a - b).map((g) => `<div><div class="small muted" style="font-weight:700">${g}기</div>${byGi[g].map(([s, r]) => `<div class="small"><a href="#" data-act="cpToStu" data-id="${esc(s.id)}">${esc(s.name)}</a> <span class="muted">${esc(grpOf(s))} · ${esc(r.kind)}${db._fin[r.id] === '이전' ? '(이전)' : ''}</span></div>`).join('')}</div>`).join('')}`;
 }
@@ -72,8 +72,8 @@ ACT.cpSave = () => {
 };
 ACT.cpDel = () => {
   const nm = S.cp.sel, pos = S.db.companies.findIndex((c) => c.name === nm), c = S.db.companies[pos]; if (!c) return;
-  S.db.companies.splice(pos, 1); S.cp.sel = ''; changed(`업체 지움: ${nm}`); render();
-  toast('업체를 지웠어요', () => { S.db.companies.splice(pos, 0, c); S.cp.sel = nm; changed(`지운 업체 되돌림: ${nm}`); render(); });
+  S.db.companies.splice(pos, 1); S.cp.sel = ''; changed(`업체 삭제: ${nm}`); render();
+  toast('업체를 삭제했어요', () => { S.db.companies.splice(pos, 0, c); S.cp.sel = nm; changed(`삭제한 업체 되돌림: ${nm}`); render(); });
 };
 ACT.cpMerge = () => {
   const from = S.cp.sel;

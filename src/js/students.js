@@ -120,7 +120,7 @@ function recForm() {
   const f = S.st.form;
   return `<h2>${f.id ? '기록 수정' : '기록 추가'}</h2>${recFields(f)}
     <div class="fl"><button class="btn pri" style="flex:1" data-act="saveRec">저장</button><button class="btn" data-act="cancelRec">취소</button></div>
-    ${f.id ? '<button class="btn danger sm" style="align-self:flex-start" data-act="delRec">이 기록 지우기</button>' : ''}`;
+    ${f.id ? '<button class="btn danger sm" style="align-self:flex-start" data-act="delRec">이 기록 삭제</button>' : ''}`;
 }
 function compHint(f) {
   if (!f.company) return '';
@@ -180,7 +180,7 @@ function newCompModal(name, done) {
     S.db.companies.push(c); changed(`업체 등록: ${nm}`); closeModal(); toast(`${nm} 등록했어요`); done && done(c);
   };
 }
-// ---- 저장 · 지우기 ----
+// ---- 저장 · 삭제 ----
 function saveRecord(f, after) {
   const db = S.db, s = stu(f.sid); if (!s) { toast('학생을 찾을 수 없어요'); return; }
   f.company = (f.company || '').trim();
@@ -198,8 +198,8 @@ ACT.saveRec = () => saveRecord(S.st.form, () => { S.st.form = null; render(); })
 function delRecord(id, after) {
   const db = S.db, r = db.records.find((x) => x.id === id), s = stu(r.sid);
   {
-    const pos = db.records.findIndex((x) => x.id === id); db.records.splice(pos, 1); changed(`기록 지움: ${stuLabel(s)} · ${r.kind} ${r.company}`); after && after();
-    toast('기록을 지웠어요', () => { S.db.records.splice(pos, 0, r); changed(`지운 기록 되돌림: ${stuLabel(s)} · ${r.kind} ${r.company}`); render(); });
+    const pos = db.records.findIndex((x) => x.id === id); db.records.splice(pos, 1); changed(`기록 삭제: ${stuLabel(s)} · ${r.kind} ${r.company}`); after && after();
+    toast('기록을 삭제했어요', () => { S.db.records.splice(pos, 0, r); changed(`삭제한 기록 되돌림: ${stuLabel(s)} · ${r.kind} ${r.company}`); render(); });
   }
 }
 ACT.delRec = () => delRecord(S.st.form.id, () => { S.st.form = null; render(); });
@@ -215,10 +215,10 @@ function stuModal(s) {
     <div class="fl"><label class="f"><span>회원가입 식별번호</span><input class="in" id="sHi" value="${esc(s.hifiveNo)}"></label><label class="f"><span>다른이름</span><input class="in" id="sAl" value="${esc(s.alias)}"></label></div>
     <label class="f"><span>메모</span><input class="in" id="sMemo" value="${esc(s.memo)}"></label>
     <p class="small muted">학적상태가 자퇴·전학·전과(반이동)이면 졸업 대상에서 빠져요.</p>
-    <div class="acts">${!isNew && !(S.db._bySid[s.id] || []).length ? '<button class="btn danger" id="sDel" style="margin-right:auto">학생 지우기</button>' : ''}<button class="btn" data-act="closeModal">취소</button><button class="btn pri" id="sOk">저장</button></div>`);
+    <div class="acts">${!isNew && !(S.db._bySid[s.id] || []).length ? '<button class="btn danger" id="sDel" style="margin-right:auto">학생 삭제</button>' : ''}<button class="btn" data-act="closeModal">취소</button><button class="btn pri" id="sOk">저장</button></div>`);
   if ($('#sDel')) $('#sDel').onclick = () => {
-    const pos = S.db.students.indexOf(s); S.db.students.splice(pos, 1); S.st.sel = ''; closeModal(); changed(`학생 지움: ${stuLabel(s)}`); render();
-    toast('학생을 지웠어요', () => { S.db.students.splice(pos, 0, s); S.st.gi = s.gi; S.st.sel = s.id; changed(`지운 학생 되돌림: ${stuLabel(s)}`); render(); });
+    const pos = S.db.students.indexOf(s); S.db.students.splice(pos, 1); S.st.sel = ''; closeModal(); changed(`학생 삭제: ${stuLabel(s)}`); render();
+    toast('학생을 삭제했어요', () => { S.db.students.splice(pos, 0, s); S.st.gi = s.gi; S.st.sel = s.id; changed(`삭제한 학생 되돌림: ${stuLabel(s)}`); render(); });
   };
   $('#sOk').onclick = () => {
     const v = { gi: +$('#sGi').value, dept: $('#sDept').value, cls: +$('#sCls').value, no: +$('#sNo').value, name: $('#sName').value.trim(), gender: $('#sGen').value, status: $('#sStat').value, hifiveNo: $('#sHi').value.trim(), alias: $('#sAl').value.trim(), memo: $('#sMemo').value.trim() };

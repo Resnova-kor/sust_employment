@@ -172,13 +172,14 @@ function serve(dir) {   // 빈 화면 대비 검사용(가짜 파일 연결은 h
     await p.evaluate(() => ACT.editStu()); await p.keyboard.press('Escape'); ok(!(await p.$('#modalBg')), 'Esc 누르면 창 닫힘');
     await p.evaluate(() => ACT.editStu()); await p.fill('#sCls', ''); await p.type('#sCls', 'a2b'); ok(await p.inputValue('#sCls') === '2', '숫자 칸: a2b → 2'); await p.keyboard.press('Escape');
     const n0 = await p.evaluate(() => S.db.students.length);
-    await p.evaluate(() => ACT.editStu()); await p.click('#sDel');
+    await p.evaluate(() => ACT.editStu()); ok((await p.textContent('#sDel')).trim() === '학생 삭제', "문구: '학생 삭제'"); await p.click('#sDel');
+    ok((await p.textContent('#toast')).includes('학생을 삭제했어요'), "알림: '학생을 삭제했어요'");
     ok(await p.evaluate(() => S.db.students.length) === n0 - 1 && !(await p.$('#modalBg')), '학생 지우기: 확인 창 없이 바로');
     await p.click('#undoBtn'); ok(await p.evaluate(() => S.db._st.has('ZZ-빈학생') && S.st.sel === 'ZZ-빈학생'), '학생 되돌리기 → 그 학생 화면');
     const rid = await p.evaluate(() => { const r = S.db.records[5], s = S.db._st.get(r.sid); S.view = 'students'; S.st.gi = s.gi; S.st.sel = s.id; S.st.form = Object.assign({}, r); render(); return r.id; });
-    await p.click('[data-act=delRec]'); ok(!(await p.$('#modalBg')) && await p.evaluate((id) => !S.db.records.some((r) => r.id === id), rid), '기록 지우기: 확인 창 없이 바로');
+    ok((await p.textContent('[data-act=delRec]')).trim() === '이 기록 삭제', "문구: '이 기록 삭제'"); await p.click('[data-act=delRec]'); ok(!(await p.$('#modalBg')) && await p.evaluate((id) => !S.db.records.some((r) => r.id === id), rid), '기록 지우기: 확인 창 없이 바로');
     await p.click('#undoBtn'); ok(await p.evaluate((id) => S.db.records[5].id === id, rid), '기록 되돌리기 → 원래 자리');
-    await p.evaluate(() => { S.view = 'companies'; S.cp.sel = '쓰지않는업체'; render(); }); await p.click('[data-act=cpDel]');
+    await p.evaluate(() => { S.view = 'companies'; S.cp.sel = '쓰지않는업체'; render(); }); ok((await p.textContent('[data-act=cpDel]')).trim() === '이 업체 삭제', "문구: '이 업체 삭제'"); await p.click('[data-act=cpDel]');
     ok(!(await p.$('#modalBg')) && await p.evaluate(() => !S.db._cm.has('쓰지않는업체')), '업체 지우기: 확인 창 없이 바로');
     await p.click('#undoBtn'); ok(await p.evaluate(() => S.db._cm.has('쓰지않는업체')), '업체 되돌리기');
     await p.evaluate(() => toast('시험', () => {})); await p.waitForTimeout(3600); const on1 = await p.evaluate(() => $('#toast').classList.contains('on'));
