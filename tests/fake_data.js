@@ -35,7 +35,7 @@ function make() {
     if (gi <= 9) records.push(Object.assign({}, base, { id: 'r' + rid++, sid: id, kind, company: ['취업', '채용전환'].includes(kind) ? pick(companies).name : kind === '진학' ? '가상대학교' : '', start: '', end: rnd() < 0.15 ? `${year + 2}-06-30` : '', emp: `${year + 1}-0${1 + Math.floor(rnd() * 8)}-15`, empType: '정규직', basis: pick(['HIFIVE', '조사', '학교']), note: rnd() < 0.1 ? '비고 예시입니다 길게 적힌 비고 내용' : '', updated: '2026-11-01' }));
   }
   companies.push({ name: '쓰지않는업체', alias: [], group: '', bizNo: '', size: '중소', type: '사기업', industry: '제조', memo: '' });   // 지우기·합치기 검사용(기록 없음 — 기록을 다 만든 뒤 넣음)
-  students.push({ id: 'ZZ-빈학생', gi: 8, year: 2025, dept: '산업설비', cls: 1, no: 99, name: '빈학생', gender: '남', hifiveNo: '', status: '졸업', alias: '', memo: '' });   // 지우기 검사용(기록 없음)
+  students.push({ id: '08-산설1-99', gi: 8, year: 2025, dept: '산업설비', cls: 1, no: 99, name: '빈학생', gender: '남', hifiveNo: '', status: '졸업', alias: '', memo: '' });   // 지우기 검사용(기록 없음)
   const official = {};
   for (let gi = 1; gi <= 8; gi++) official[gi] = { grad: 120, emp: 100, pub: 20, big: 30, sme: 50 };
   return {

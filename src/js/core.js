@@ -154,6 +154,14 @@ function modal(html, opts = {}) {
   return bg;
 }
 function closeModal() { const m = $('#modalBg'); if (m) m.remove(); }
+// 입력 창에서 Enter = 실행 버튼(.acts 안 .pri가 하나일 때만). 글 입력 칸에서만 — 버튼에서 누른 Enter는 그 버튼, 여러 줄 칸은 줄바꿈 (v4.9)
+// 한글 조합 중 Enter는 글자 확정이므로 실행하지 않음. 확인 창(ask)은 칸이 없어 Enter = 포커스된 '취소'(실수 방지)
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+  const bg = $('#modalBg'), t = e.target; if (!bg || !bg.contains(t) || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]), select')) return;
+  const go = bg.querySelectorAll('.acts .pri'); if (go.length !== 1 || go[0].disabled) return;
+  e.preventDefault(); go[0].click();
+});
 // 창은 Esc로 닫기(한글 조합 중이면 무시)
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.isComposing && $('#modalBg')) { e.preventDefault(); e.stopImmediatePropagation(); closeModal(); } }, true);
 // 숫자만 받는 칸(data-num): 숫자 아닌 글자는 바로 지움 — type=number는 마우스 휠로 값이 바뀌어서 쓰지 않음
