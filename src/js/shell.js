@@ -117,13 +117,15 @@ VIEWS.summary = () => {
 ACT.sumBy = (el) => { S.sumBy = el.dataset.b; render(); };
 // 확인할 것(관리 화면 · 메뉴 배지)
 const chkKey = (x) => (x.sid ? x.id : x.name);
+// 공공 어긋남: 규모 '공공'인데 유형이 공공 쪽이 아니거나, 유형이 공공 쪽인데 규모가 '공공'이 아님 — 통계는 유형으로 판단하므로 어긋나면 결과가 엉뚱한 칸에 들어감 (v4.10)
+const pubMismatch = (c) => !!c.size && (c.size === '공공') !== ENG.PUBT.includes(c.type);
 function checkItems(all) {
   const db = S.db, gis = [...new Set(db.students.map((s) => s.gi))].sort((a, b) => a - b), seen = (!all && db.settings.chkSeen) || {};
   const f = (k, arr) => (seen[k] ? arr.filter((x) => !seen[k].includes(chkKey(x))) : arr);
-  return { nosize: f('nosize', db.companies.filter((c) => !c.size)), dup: f('dup', specialRecs('dup')), nodate: f('nodate', specialRecs('nodate')), nocomp: f('nocomp', specialRecs('nocomp')),
+  return { nosize: f('nosize', db.companies.filter((c) => !c.size)), mism: f('mism', db.companies.filter(pubMismatch)), dup: f('dup', specialRecs('dup')), nodate: f('nodate', specialRecs('nodate')), nocomp: f('nocomp', specialRecs('nocomp')),
     cur: gis.filter((g) => !(db.settings.grad[g] && db.settings.grad[g] < today())) };
 }
-function checkCount() { if (!S.db) return 0; const c = checkItems(); return ['nosize', 'dup', 'nodate', 'nocomp'].filter((k) => c[k].length).length; }
+function checkCount() { if (!S.db) return 0; const c = checkItems(); return ['nosize', 'mism', 'dup', 'nodate', 'nocomp'].filter((k) => c[k].length).length; }
 // 말풍선
 (function () {
   let tip = null;
@@ -131,7 +133,7 @@ function checkCount() { if (!S.db) return 0; const c = checkItems(); return ['no
   document.addEventListener('mouseover', (e) => { const el = e.target.closest && e.target.closest('[data-tip]'); const t = get(); if (!el) { t.style.display = 'none'; return; } t.innerHTML = el.dataset.tip; t.style.display = 'block'; });
   document.addEventListener('mousemove', (e) => { if (!tip || tip.style.display !== 'block') return; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 16; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 12; tip.style.left = x + 'px'; tip.style.top = y + 'px'; });
 })();
-ACT.goComp = (el) => { S.view = 'companies'; S.cp.blank = el.dataset.f === 'nosize'; S.cp.size = []; S.cp.type = []; S.cp.ind = []; S.cp.q = ''; S.cp.sel = ''; S.msOpen = null; render(); };
+ACT.goComp = (el) => { S.view = 'companies'; S.cp.blank = el.dataset.f === 'nosize'; S.cp.mism = el.dataset.f === 'mism'; S.cp.size = []; S.cp.type = []; S.cp.ind = []; S.cp.q = ''; S.cp.sel = ''; S.msOpen = null; render(); };
 ACT.goLedger = (el) => { S.view = 'ledger'; S.lg = lgInit(); S.lg.special = el.dataset.f; S.msOpen = null; render(); };
 ACT.goGi = (el) => { S.view = 'students'; S.st.gi = +el.dataset.gi; S.st.grp = ''; S.st.sel = ''; render(); };
 

@@ -98,7 +98,7 @@ const ENG = (() => {
     const out = {}; for (const x of R) if (EMP.includes(x.r.kind)) out[x.r.id] = best[x.r.sid].id === x.r.id ? '최종' : '이전';
     return out;
   }
-  return { stat, summary, finals, prep, target, DEFAULT, EMP };
+  return { stat, summary, finals, prep, target, DEFAULT, EMP, PUBT };   // PUBT: 공공으로 보는 유형(확인할 것·업체 입력 맞춤에서도 씀)
 })();
 
 

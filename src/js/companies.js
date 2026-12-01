@@ -6,6 +6,7 @@ VIEWS.companies = () => {
   let list = db.companies.slice();
   if (q) list = list.filter((c) => norm(c.name).includes(nq) || (c.alias || []).some((a) => norm(a).includes(nq)) || (c.bizNo || '').includes(q.replace(/\D/g, '') || '@'));
   if (C.blank) list = list.filter((c) => !c.size);
+  if (C.mism) list = list.filter(pubMismatch);
   if (C.size.length) list = list.filter((c) => C.size.includes(c.size));
   if (C.type.length) list = list.filter((c) => C.type.includes(c.type));
   if (C.ind.length) list = list.filter((c) => C.ind.includes(c.industry));
@@ -28,8 +29,8 @@ VIEWS.companies = () => {
         ${msel('cp', 'size', '규모', SIZES.map((x) => [x, x]))}
         ${msel('cp', 'type', '유형', TYPES.map((x) => [x, x]))}
         ${msel('cp', 'ind', '업종', INDS.map((x) => [x, x]))}
-        ${C.blank ? '<span class="chip" style="align-self:flex-end">규모가 빈 업체만</span>' : ''}
-        <button class="btn" style="align-self:flex-end" data-act="cpReset" ${C.q || C.size.length || C.type.length || C.ind.length || C.blank ? '' : 'disabled'}>초기화</button>
+        ${C.blank ? '<span class="chip" style="align-self:flex-end">규모가 빈 업체만</span>' : ''}${C.mism ? '<span class="chip" style="align-self:flex-end">공공 어긋난 업체만</span>' : ''}
+        <button class="btn" style="align-self:flex-end" data-act="cpReset" ${C.q || C.size.length || C.type.length || C.ind.length || C.blank || C.mism ? '' : 'disabled'}>초기화</button>
       </div>
       <div class="tbox" data-keep="cpBox" style="max-height:calc(100vh - 210px)"><table class="t fixed" style="min-width:${CP_COLS.reduce((t, c) => t + c.w, 0)}px">${sortHead(CP_COLS, C, 'cpSort')}<tbody>
       ${list.map((c) => `<tr class="click ${C.sel === c.name ? 'sel' : ''}" data-act="cpPick" data-n="${esc(c.name)}">${CP_COLS.map((col) => col.td(c)).join('')}</tr>`).join('') || `<tr><td colspan="${CP_COLS.length}" class="empty">없어요</td></tr>`}
@@ -54,7 +55,7 @@ function compDetail(c) {
     ${Object.keys(byGi).sort((a, b) => a - b).map((g) => `<div><div class="small muted" style="font-weight:700">${g}기</div>${byGi[g].map(([s, r]) => `<div class="small"><a href="#" data-act="cpToStu" data-id="${esc(s.id)}">${esc(s.name)}</a> <span class="muted">${esc(grpOf(s))} · ${esc(r.kind)}${db._fin[r.id] === '이전' ? '(이전)' : ''}</span></div>`).join('')}</div>`).join('')}`;
 }
 INP.cpQ = (el) => { S.cp.q = el.value; render(); };
-ACT.cpReset = () => { Object.assign(S.cp, { q: '', size: [], type: [], ind: [], blank: false }); S.msOpen = null; render(); };
+ACT.cpReset = () => { Object.assign(S.cp, { q: '', size: [], type: [], ind: [], blank: false, mism: false }); S.msOpen = null; render(); };
 ACT.cpSort = (el) => { toggleSort(S.cp, el.dataset.k); render(); };
 ACT.cpPick = (el) => { S.cp.sel = el.dataset.n; render(); };
 ACT.cpClose = () => { S.cp.sel = ''; render(); };
@@ -93,3 +94,15 @@ function doMerge(from, to) {
   closeModal(); S.cp.sel = to; changed(`업체 합침: ${from} → ${to} (기록 ${n}건)`); toast('합쳤어요'); render();
 }
 
+
+// ---- 규모·유형 공공 맞추기(업체 정보 칸 cSize/cType, 새 업체 창 ncSize/ncType) (v4.10) ----
+// 공공 쪽으로 바꾸면 짝 칸을 자동으로 맞추고, 공공에서 벗어나면 짝 칸을 확인하라고만 알림(무엇으로 바꿀지는 사람이 고름)
+document.addEventListener('change', (e) => {
+  const id = e.target.id, pair = { cSize: 'cType', cType: 'cSize', ncSize: 'ncType', ncType: 'ncSize' }[id]; if (!pair) return;
+  const other = $('#' + pair); if (!other) return;
+  const isSize = id.endsWith('Size'), sz = isSize ? e.target : other, ty = isSize ? other : e.target, pub = ENG.PUBT.includes(ty.value);
+  if (isSize && sz.value === '공공' && !pub) { ty.value = '공기업·공공기관'; toast("유형도 '공기업·공공기관'으로 맞췄어요"); }
+  else if (!isSize && pub && sz.value !== '공공') { sz.value = '공공'; toast("규모도 '공공'으로 맞췄어요"); }
+  else if (isSize && sz.value !== '공공' && pub) toast('유형이 공공 쪽이에요. 유형도 확인해 주세요');
+  else if (!isSize && !pub && sz.value === '공공') toast('규모가 공공이에요. 규모도 확인해 주세요');
+});

@@ -200,6 +200,15 @@ function serve(dir) {   // 빈 화면 대비 검사용(가짜 파일 연결은 h
     ok(ar === 1, `정렬 화살표는 정렬 중인 열에만 (보임 ${ar}개)`);
     await p.evaluate(() => { S.view = 'stats'; render(); }); const ms = 'input[data-k=months]';
     await p.fill(ms, '99'); await p.waitForTimeout(150); ok(await p.evaluate(() => so().months) === 24, '인정 기간 최대 24');
+    // 공공 판단: 규모·유형 어긋남 확인 항목, 업체 입력 자동 맞춤 (v4.10)
+    ok(await p.evaluate(() => checkItems().mism.length) === 0, '가짜 데이터: 공공 어긋난 업체 0곳');
+    await p.evaluate(() => { const c = S.db._cm.get('쓰지않는업체'); c.size = '공공'; c.type = '사기업'; index(); S.view = 'settings'; S.mg = 'chk'; render(); });
+    ok((await p.innerText('#app')).includes('규모와 유형의 공공이 어긋난 업체'), "확인할 것에 '공공 어긋난 업체' 표시");
+    await p.click('[data-act=goComp][data-f=mism]'); ok(await p.evaluate(() => [...document.querySelectorAll('#app tbody tr')].map((r) => r.innerText).join('|')).then((t) => t.includes('쓰지않는업체') && t.split('|').length === 1), '눌러서 어긋난 업체만 걸러 보기');
+    await p.evaluate(() => { const c = S.db._cm.get('쓰지않는업체'); c.size = '중소'; c.type = '사기업'; S.cp.mism = false; S.cp.sel = '쓰지않는업체'; render(); });
+    await p.selectOption('#cType', '공무원'); ok(await p.inputValue('#cSize') === '공공', "업체 정보: 유형 '공무원' → 규모 '공공' 자동");
+    await p.selectOption('#cType', '사기업'); ok(await p.inputValue('#cSize') === '공공' && (await p.textContent('#toast')).includes('규모도 확인'), '공공에서 벗어나면 짝 칸은 그대로 두고 확인 알림');
+    await p.evaluate(() => newCompModal('공공시험', () => {})); await p.selectOption('#ncSize', '공공'); ok(await p.inputValue('#ncType') === '공기업·공공기관', "새 업체 창: 규모 '공공' → 유형 '공기업·공공기관' 자동"); await p.keyboard.press('Escape');
     ok(errs.length === 0, '동작 중 오류 없음 ' + errs.join(' / '));
     await p.close();
   } catch (e) { ok(false, '동작 검사가 중간에 멈춤: ' + String(e.message).split('\n')[0]); }

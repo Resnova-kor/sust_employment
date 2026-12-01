@@ -29,6 +29,7 @@ function mgChk() {
   const li = (txt, n, btn, k) => `<li><span>${txt}${hid(k) ? ` <span class="small muted">(확인함 ${hid(k)})</span>` : ''}</span><span class="fl" style="gap:var(--sp-2);align-items:center">${n ? btn + `<button class="btn sm" data-act="chkHide" data-k="${k}" title="지금 있는 것은 확인했어요. 새로 생기면 다시 세요">확인함</button>` : '<span class="nil">없음</span>'}${hid(k) ? `<button class="btn sm" data-act="chkShow" data-k="${k}">다시 보기</button>` : ''}</span></li>`;
   return `<section class="card raised" style="max-width:760px"><h2 style="margin-bottom:var(--sp-3)">확인할 것</h2><ul class="list-plain chk">
     ${li('규모가 빈 업체', c.nosize.length, `<button class="btn sm" data-act="goComp" data-f="nosize">${c.nosize.length}곳</button>`, 'nosize')}
+    ${li('규모와 유형의 공공이 어긋난 업체', c.mism.length, `<button class="btn sm" data-act="goComp" data-f="mism">${c.mism.length}곳</button>`, 'mism')}
     ${li('같은 학생·업체·구분이 겹치는 기록', c.dup.length, `<button class="btn sm" data-act="goLedger" data-f="dup">${c.dup.length}건</button>`, 'dup')}
     ${li('날짜가 하나도 없는 기록', c.nodate.length, `<button class="btn sm" data-act="goLedger" data-f="nodate">${c.nodate.length}건</button>`, 'nodate')}
     ${li('업체 목록에 없는 업체명 기록', c.nocomp.length, `<button class="btn sm" data-act="goLedger" data-f="nocomp">${c.nocomp.length}건</button>`, 'nocomp')}

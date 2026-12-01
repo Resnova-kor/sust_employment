@@ -19,7 +19,7 @@ function make() {
     companies.push({
       name: `가상업체${i + 1}${i % 9 === 0 ? ' 엔지니어링 주식회사 서울지사' : ''}`,   // 긴 이름: 말줄임(…) 검사용
       alias: i % 5 ? [] : [`가상${i + 1}`], group: i % 7 ? '' : '가상그룹', bizNo: '',
-      size: i % 23 ? size : '', type: size === '공공' ? '공기업·공공기관' : pick(TYPES), industry: pick(INDS),
+      size: i % 23 ? size : '', type: size === '공공' ? '공기업·공공기관' : '사기업', industry: pick(INDS),   // 실제 데이터처럼 규모·유형의 공공이 맞물리게
       memo: i % 11 ? '' : '메모 예시 문장',
     });
   }
